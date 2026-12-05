@@ -1,0 +1,225 @@
+@startuml SnowLink_Class_Diagram
+skinparam dpi 110
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #123456
+  ArrowColor #123456
+}
+title SnowLink - Class Diagram
+
+package "model.enterprise" {
+  abstract class Enterprise {
+    - id : int
+    - name : String
+    + {abstract} getType() : EnterpriseType
+    + {abstract} getMission() : String
+    + {abstract} getSupportedRoles() : List<RoleType>
+    + {static} of(id, name, type) : Enterprise
+  }
+  class CityWorksEnterprise
+  class ContractorEnterprise
+  enum EnterpriseType {
+    CITY_WORKS
+    CONTRACTOR
+  }
+  class Organization {
+    - id : int
+    - enterpriseId : int
+    - name : String
+  }
+  Enterprise <|-- CityWorksEnterprise
+  Enterprise <|-- ContractorEnterprise
+  Enterprise "1" *-- "2..*" Organization
+  Enterprise ..> EnterpriseType
+}
+
+package "model.role" {
+  abstract class Role {
+    + {abstract} getType() : RoleType
+    + {abstract} createWorkArea(user) : JPanel
+    + isAdmin() : boolean
+  }
+  class ResidentRole
+  class CitySupervisorRole
+  class DispatcherRole
+  class PlowOperatorRole
+  enum RoleType {
+    RESIDENT
+    CITY_SUPERVISOR  (admin)
+    DISPATCHER  (admin)
+    PLOW_OPERATOR
+    + createRole() : Role
+  }
+  Role <|-- ResidentRole
+  Role <|-- CitySupervisorRole
+  Role <|-- DispatcherRole
+  Role <|-- PlowOperatorRole
+}
+
+package "model" {
+  class UserAccount {
+    - id : int
+    - username : String
+    - passwordHash : String
+    - fullName : String
+    - email : String
+    - phone : String
+    - roleType : RoleType
+    - organizationId : int
+    - wardId : Integer
+    + getRole() : Role
+  }
+  class Ward {
+    - id : int
+    - name : String
+  }
+  class Vehicle {
+    - id : int
+    - plate : String
+    - vehicleType : String
+    - status : String
+    + isAvailable() : boolean
+  }
+}
+
+package "model.workrequest" {
+  abstract class WorkRequest {
+    - id : int
+    - status : RequestStatus
+    - senderId : int
+    - receiverId : Integer
+    - receiverOrgId : int
+    - parentId : Integer
+    - message : String
+    - responseNote : String
+    - createdAt : LocalDateTime
+    - resolvedAt : LocalDateTime
+    + {abstract} getType() : RequestType
+    # requireStatus(action, allowed...)
+  }
+  abstract class FieldRequest {
+    - wardId : int
+    - address : String
+    - issueType : String
+    - priority : String
+    + copyLocationFrom(other)
+  }
+  interface Approvable {
+    + isAwaitingDecision() : boolean
+    + approve(handlerId, note)
+    + reject(handlerId, note)
+  }
+  interface Completable {
+    + start()
+    + complete(note)
+  }
+  class ComplaintRequest <<WR1 resident to city>> {
+    + resolve()
+  }
+  class WorkOrderRequest <<WR2 city to contractor>> {
+    + assign(dispatcherId)
+    + markInProgress()
+    + markCompleted(note)
+    + verify()
+  }
+  class CrewAssignmentRequest <<WR3 dispatcher to operator>> {
+    - vehicleId : Integer
+  }
+  class SaltRestockRequest <<WR4 contractor to city>> {
+    - quantityTonnes : int
+    - depot : String
+    - neededBy : LocalDate
+  }
+  enum RequestType {
+    COMPLAINT
+    WORK_ORDER
+    CREW_ASSIGNMENT
+    SALT_RESTOCK
+    + newRequest() : WorkRequest
+  }
+  enum RequestStatus {
+    SUBMITTED
+    APPROVED
+    REJECTED
+    ASSIGNED
+    IN_PROGRESS
+    COMPLETED
+    VERIFIED
+    RESOLVED
+  }
+  WorkRequest <|-- FieldRequest
+  WorkRequest <|-- SaltRestockRequest
+  FieldRequest <|-- ComplaintRequest
+  FieldRequest <|-- WorkOrderRequest
+  FieldRequest <|-- CrewAssignmentRequest
+  Approvable <|.. ComplaintRequest
+  Approvable <|.. SaltRestockRequest
+  Completable <|.. CrewAssignmentRequest
+  WorkRequest --> RequestStatus
+  WorkRequest ..> RequestType
+}
+
+package "dao" {
+  interface "ReadDao<T>" as ReadDao {
+    + findById(id) : T
+    + findAll() : List<T>
+  }
+  interface "CrudDao<T>" as CrudDao {
+    + create(item) : int
+    + update(item)
+    + delete(id)
+  }
+  class DatabaseConnector <<JDBC + MySQL in Docker>> {
+    + {static} getConnection() : Connection
+    + {static} initialize()
+  }
+  class UserAccountDao
+  class VehicleDao
+  class WorkRequestDao
+  class WardDao
+  class EnterpriseDao
+  ReadDao <|-- CrudDao
+  CrudDao <|.. UserAccountDao
+  CrudDao <|.. VehicleDao
+  CrudDao <|.. WorkRequestDao
+  ReadDao <|.. WardDao
+  ReadDao <|.. EnterpriseDao
+}
+
+package "service" {
+  class Session <<Singleton>> {
+    - {static} INSTANCE : Session
+    - currentUser : UserAccount
+  }
+  class AccountService
+  class WorkflowService {
+    + saveReport() / withdrawReport()
+    + approveReport() / rejectReport()
+    + assignCrew()
+    + startJob() / completeJob()
+    + verifyWorkOrder()
+    + saveRestock() / decideRestock()
+  }
+}
+
+UserAccount --> RoleType
+UserAccount "many" --> "1" Organization
+UserAccount --> "0..1" Ward
+Vehicle "many" --> "1" ContractorEnterprise
+WorkRequest "many" --> "1" UserAccount : sender
+WorkRequest "many" --> "0..1" UserAccount : receiver
+WorkRequest --> "1" Organization : receiverOrg
+WorkRequest --> "0..1" WorkRequest : parent
+CrewAssignmentRequest --> "0..1" Vehicle
+FieldRequest --> Ward
+WorkflowService ..> WorkRequestDao
+WorkflowService ..> VehicleDao
+AccountService ..> UserAccountDao
+Session --> UserAccount
+@enduml
