@@ -214,4 +214,4 @@ Each step was done in SnowLink, then the change was checked with a query in MySQ
 
 Development was split into feature branches, each merged into `main` with a merge commit:
 
-`feature/project-setup` · `feature/domain-model` · `feature/database-layer` · `feature/services` · `feature/login-ui` · `feature/resident-ui` · `feature/city-supervisor-ui` · `feature/contractor-ui` · `feature/operator-ui` · `feature/dashboard` · `docs/diagrams-readme-screenshots`
+`feature/project-setup` · `feature/domain-model` · `feature/database-layer` · `feature/services` · `feature/login-ui` · `feature/resident-ui` · `feature/city-supervisor-ui` · `feature/dashboard` · `feature/contractor-ui` · `feature/operator-ui` · `docs/diagrams` · `docs/screenshots` · `docs/readme`
