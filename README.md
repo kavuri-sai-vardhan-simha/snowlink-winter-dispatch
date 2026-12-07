@@ -32,7 +32,7 @@ Neither enterprise can deliver the full value alone. The city cannot clear a str
 | # | Work request | From → To | Crosses enterprises? | Life cycle |
 |---|---|---|---|---|
 | WR1 | **Hazard Report** | Resident → City Supervisor | (resident to city) | SUBMITTED → APPROVED / REJECTED → RESOLVED |
-| WR2 | **Work Order** | City Supervisor → Contractor Dispatcher | ✅ **Yes** | SUBMITTED → ASSIGNED → IN_PROGRESS → COMPLETED → VERIFIED |
+| WR2 | **Work Order** | City Supervisor → Contractor Dispatcher | ✅ **Yes** | SUBMITTED → ASSIGNED → IN_PROGRESS → COMPLETED → VERIFIED (or sent back: COMPLETED → ASSIGNED) |
 | WR3 | **Crew Assignment** | Dispatcher → Plow Operator | (inside contractor) | ASSIGNED → IN_PROGRESS → COMPLETED |
 | WR4 | **Salt Restock Request** | Contractor Dispatcher → City Supervisor | ✅ **Yes** | SUBMITTED → APPROVED / REJECTED |
 
@@ -40,6 +40,7 @@ The requests form a hierarchy: a report creates a work order (`parent_id`), and 
 
 - When the **operator completes** a job, the work order becomes COMPLETED and the vehicle is AVAILABLE again.
 - When the **city verifies** it, the work order becomes VERIFIED and the resident's report becomes **RESOLVED**.
+- If the city is **not satisfied**, it **sends the order back** with a reason: the work order and the crew job return to ASSIGNED for the same crew, and the vehicle goes back in service.
 
 Steps that change several rows run in a single **database transaction**.
 
@@ -56,8 +57,8 @@ Steps that change several rows run in a single **database transaction**.
 | Role | Screen | What they can do (CRUD) |
 |---|---|---|
 | **Resident** | My Winter Hazard Reports | **Create** a report (ward, issue type, address, description), **read** its status and the city's response, **update** or **delete** (withdraw) it while it is still SUBMITTED |
-| **City Supervisor** (admin) | Hazard Reports | Filter reports, set the priority, **approve** (sends a work order to the contractor) or **reject** with a reason |
-| | Work Orders | Track every order and its crew and vehicle; **verify** completed work |
+| **City Supervisor** (admin) | Hazard Reports | Filter and **search** reports (address, issue type, resident or ward), set the priority, **approve** (sends a work order to the contractor) or **reject** with a reason |
+| | Work Orders | Track every order and its crew and vehicle; **verify** completed work or **send it back** to the contractor with a reason |
 | | Salt Requests | Approve or reject the contractor's salt releases |
 | | Residents | Full **CRUD** on resident accounts |
 | | Dashboard | Summary numbers and a bar chart of reports by ward, status, issue type or priority (data visualization) |
@@ -66,12 +67,13 @@ Steps that change several rows run in a single **database transaction**.
 | | Salt Restock | **Create / update / withdraw** salt requests to the city |
 | | Plow Operators | Full **CRUD** on operator accounts |
 | **Plow Operator** | My Assigned Jobs | **Start** a job and **complete** it with a completion note |
+| **Every role** | Header bar | **Change password**: checks the current password, 6-40 characters, typed twice |
 
 **Input checks and safety:**
 - **Validation** for every input: masked phone field `###-###-####`, email format, username rules, date picker for dates (past dates blocked), spinner for quantities, and drop-downs for fixed choices.
 - **Buttons follow the status:** a button is enabled only when its action is allowed, so for example a report cannot be approved twice.
 - **Data stays consistent:** duplicate usernames, emails and plates are rejected, an account with history cannot be deleted, and a vehicle that is out on a job cannot be edited.
-- **Passwords** are stored as SHA-256 hashes. All SQL uses `PreparedStatement`.
+- **Passwords** are stored as SHA-256 hashes, and every user can change their own. All SQL uses `PreparedStatement`.
 
 ## 6. Design and OOP
 
@@ -115,7 +117,7 @@ SnowLink/
     ├── dao/                    DatabaseConnector, ReadDao/CrudDao, 5 DAOs, DataSeeder
     ├── service/                Session (Singleton), AccountService, WorkflowService
     ├── util/                   PasswordUtil (SHA-256), Validator
-    └── ui/                     MainJFrame, LoginJPanel
+    └── ui/                     MainJFrame, LoginJPanel, ChangePasswordJPanel
         ├── resident/  city/  contractor/  operator/   (work areas, one .java + .form each)
         └── common/             Ui helpers, BarChartPanel, Refreshable
 ```
