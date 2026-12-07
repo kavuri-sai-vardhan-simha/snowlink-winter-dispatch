@@ -84,6 +84,39 @@ public class AccountService {
     }
 
     /**
+     * Changes the signed-in user's own password.
+     *
+     * @param u        the signed-in user
+     * @param current  the current password
+     * @param password the new password
+     * @param confirm  the new password typed again
+     * @return an error message, or null if changed
+     * @throws SQLException on a database error
+     */
+    public String changePassword(UserAccount u, String current, String password, String confirm) throws SQLException {
+        if (current.isEmpty()) {
+            return "Enter your current password.";
+        }
+        if (!PasswordUtil.hash(current).equals(u.getPasswordHash())) {
+            return "Your current password is not correct.";
+        }
+        String error = Validator.password(password);
+        if (error != null) {
+            return "New password: " + error;
+        }
+        if (!password.equals(confirm)) {
+            return "The new passwords do not match.";
+        }
+        if (password.equals(current)) {
+            return "The new password must be different from the current one.";
+        }
+        String hash = PasswordUtil.hash(password);
+        userDao.updatePassword(u.getId(), hash);
+        u.setPasswordHash(hash);
+        return null;
+    }
+
+    /**
      * Deletes an account that has no work-request history.
      *
      * @param u the account
