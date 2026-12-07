@@ -14,6 +14,7 @@ import model.Vehicle;
 import model.enterprise.Organizations;
 import model.workrequest.ComplaintRequest;
 import model.workrequest.CrewAssignmentRequest;
+import model.workrequest.RequestStatus;
 import model.workrequest.RequestType;
 import model.workrequest.SaltRestockRequest;
 import model.workrequest.WorkOrderRequest;
@@ -198,6 +199,47 @@ public class WorkflowService {
                     report.resolve();
                     requestDao.update(con, report);
                 }
+            }
+        });
+    }
+
+    /**
+     * City supervisor does not accept completed work: the work order and
+     * its crew job go back to ASSIGNED for the same operator, and the
+     * vehicle is put back in service.
+     *
+     * @param wo     the completed work order
+     * @param reason why the work was not accepted (required)
+     * @throws SQLException on a database error
+     */
+    public void sendBackWorkOrder(WorkOrderRequest wo, String reason) throws SQLException {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Write the reason for sending the work order back.");
+        }
+        if (reason.trim().length() > 500) {
+            throw new IllegalArgumentException("The reason can be at most 500 characters.");
+        }
+        if (wo.getStatus() != RequestStatus.COMPLETED) {
+            throw new IllegalStateException("Only a COMPLETED work order can be sent back. Work order #"
+                    + wo.getId() + " is " + wo.getStatus() + ".");
+        }
+        CrewAssignmentRequest a = assignmentOf(wo.getId());
+        if (a == null) {
+            throw new IllegalStateException("Work order #" + wo.getId() + " has no crew job to send back.");
+        }
+        Vehicle v = a.getVehicleId() == null ? null : vehicleDao.findById(a.getVehicleId());
+        if (v != null && !v.isAvailable()) {
+            throw new IllegalStateException("Vehicle " + v.getPlate() + " is " + v.getStatus()
+                    + " right now. Send the order back when it is available again.");
+        }
+        inTransaction(con -> {
+            wo.sendBack(reason);
+            requestDao.update(con, wo);
+            a.reopen(reason);
+            requestDao.update(con, a);
+            if (v != null) {
+                v.setStatus("IN_SERVICE");
+                vehicleDao.update(con, v);
             }
         });
     }

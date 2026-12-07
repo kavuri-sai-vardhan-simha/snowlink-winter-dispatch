@@ -35,6 +35,19 @@ public class CrewAssignmentRequest extends FieldRequest implements Completable {
         markResolved();
     }
 
+    /**
+     * Reopens a completed job when the city sends the work order back.
+     *
+     * @param reason why the city did not accept the work
+     */
+    public void reopen(String reason) {
+        requireStatus("reopen", RequestStatus.COMPLETED);
+        setStatus(RequestStatus.ASSIGNED);
+        setMessage(SendBack.append(getMessage(), reason));
+        setResponseNote(null);
+        setResolvedAt(null);
+    }
+
     public Integer getVehicleId() {
         return vehicleId;
     }
