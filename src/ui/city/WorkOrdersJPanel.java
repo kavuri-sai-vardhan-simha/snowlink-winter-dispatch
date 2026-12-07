@@ -3,6 +3,7 @@ package ui.city;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
 import model.UserAccount;
 import model.workrequest.CrewAssignmentRequest;
 import model.workrequest.RequestStatus;
@@ -15,7 +16,8 @@ import ui.common.Ui;
 /**
  * CITY SUPERVISOR - tracks the work orders sent to the contractor
  * (WORK REQUEST 2) and verifies completed work, which also resolves the
- * resident's original report.
+ * resident's original report. Work that is not good enough can be sent
+ * back to the same crew with a reason.
  *
  * @author Sai Vardhan Simha Kavuri
  */
@@ -73,6 +75,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         completionScrollPane = new javax.swing.JScrollPane();
         completionTextArea = new javax.swing.JTextArea();
         verifyButton = new javax.swing.JButton();
+        sendBackButton = new javax.swing.JButton();
         refreshButton = new javax.swing.JButton();
         hintLabel = new javax.swing.JLabel();
 
@@ -136,6 +139,9 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         verifyButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         verifyButton.addActionListener(this::verifyButtonActionPerformed);
 
+        sendBackButton.setText("Send Back to Contractor");
+        sendBackButton.addActionListener(this::sendBackButtonActionPerformed);
+
         refreshButton.setText("Refresh");
         refreshButton.addActionListener(this::refreshButtonActionPerformed);
 
@@ -171,6 +177,8 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(verifyButton)
                     .addGap(10, 10, 10)
+                    .addComponent(sendBackButton)
+                    .addGap(10, 10, 10)
                     .addComponent(refreshButton)
                     .addGap(20, 20, 20)
                     .addComponent(hintLabel)))
@@ -198,6 +206,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
             .addGap(16, 16, 16)
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(verifyButton)
+                .addComponent(sendBackButton)
                 .addComponent(refreshButton)
                 .addComponent(hintLabel))
             .addGap(18, 18, 18))
@@ -245,8 +254,9 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
     private void updateButtons() {
         boolean canVerify = selected != null && selected.getStatus() == RequestStatus.COMPLETED;
         verifyButton.setEnabled(canVerify);
+        sendBackButton.setEnabled(canVerify);
         hintLabel.setText(selected == null ? "Select a work order to see its details."
-                : canVerify ? "The crew reported this job as done. Verify it to close the resident's report."
+                : canVerify ? "The crew reported this job as done. Verify it, or send it back if the work is not finished."
                 : "Work order #" + selected.getId() + " is " + selected.getStatus() + ".");
     }
 
@@ -263,6 +273,29 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         }
         refresh();
     }//GEN-LAST:event_verifyButtonActionPerformed
+
+    private void sendBackButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sendBackButtonActionPerformed
+        if (selected == null) {
+            return;
+        }
+        String reason = JOptionPane.showInputDialog(this,
+                "Why is the work at " + selected.getAddress() + " not accepted?\n"
+                + "The order goes back to the same crew with this note.",
+                "Send Back Work Order #" + selected.getId(), JOptionPane.QUESTION_MESSAGE);
+        if (reason == null) {
+            return;
+        }
+        try {
+            workflow.sendBackWorkOrder(selected, reason);
+            Ui.info(this, "Work order #" + selected.getId() + " was sent back to FrostLine Snow Services.");
+        } catch (SQLException | IllegalStateException e) {
+            Ui.error(this, e);
+        } catch (IllegalArgumentException e) {
+            Ui.warn(this, e.getMessage());
+            return;
+        }
+        refresh();
+    }//GEN-LAST:event_sendBackButtonActionPerformed
 
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
         refresh();
@@ -286,6 +319,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
     private javax.swing.JTextArea instructionsTextArea;
     private javax.swing.JTable ordersTable;
     private javax.swing.JButton refreshButton;
+    private javax.swing.JButton sendBackButton;
     private javax.swing.JLabel subtitleLabel;
     private javax.swing.JScrollPane tableScrollPane;
     private javax.swing.JLabel titleLabel;

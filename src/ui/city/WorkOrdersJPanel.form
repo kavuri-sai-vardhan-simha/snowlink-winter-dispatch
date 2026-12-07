@@ -52,6 +52,8 @@
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="verifyButton" attributes="0"/>
                       <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                      <Component id="sendBackButton" attributes="0"/>
+                      <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
                       <Component id="refreshButton" attributes="0"/>
                       <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
                       <Component id="hintLabel" attributes="0"/>
@@ -85,6 +87,7 @@
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="verifyButton" alignment="3" attributes="0"/>
+                  <Component id="sendBackButton" alignment="3" attributes="0"/>
                   <Component id="refreshButton" alignment="3" attributes="0"/>
                   <Component id="hintLabel" alignment="3" attributes="0"/>
               </Group>
@@ -230,6 +233,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="verifyButtonActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="sendBackButton">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Send Back to Contractor"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sendBackButtonActionPerformed"/>
       </Events>
     </Component>
     <Component class="javax.swing.JButton" name="refreshButton">
