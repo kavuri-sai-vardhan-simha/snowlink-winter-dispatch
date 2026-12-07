@@ -46,6 +46,8 @@
                   <EmptySpace min="0" pref="200" max="32767" attributes="0"/>
                   <Component id="userLabel" attributes="0"/>
                   <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+                  <Component id="changePasswordButton" attributes="0"/>
+                  <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
                   <Component id="logoutButton" attributes="0"/>
                   <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
               </Group>
@@ -59,6 +61,7 @@
                       <Component id="appLabel" alignment="3" attributes="0"/>
                       <Component id="taglineLabel" alignment="3" attributes="0"/>
                       <Component id="userLabel" alignment="3" attributes="0"/>
+                      <Component id="changePasswordButton" alignment="3" attributes="0"/>
                       <Component id="logoutButton" alignment="3" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
@@ -99,6 +102,14 @@
               <Color blue="255" green="255" red="255" type="rgb"/>
             </Property>
           </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="changePasswordButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Change Password"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="changePasswordButtonActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="logoutButton">
           <Properties>

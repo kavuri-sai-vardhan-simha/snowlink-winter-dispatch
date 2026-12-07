@@ -5,6 +5,7 @@ import dao.DatabaseConnector;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.sql.SQLException;
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
@@ -35,6 +36,7 @@ public class MainJFrame extends javax.swing.JFrame {
         Session.getInstance().signOut();
         userLabel.setText("Not signed in");
         logoutButton.setVisible(false);
+        changePasswordButton.setVisible(false);
         show(new LoginJPanel(this));
     }
 
@@ -49,6 +51,7 @@ public class MainJFrame extends javax.swing.JFrame {
         userLabel.setText(user.getFullName() + "  •  " + user.getRoleType().getLabel()
                 + "  •  " + user.getOrganizationName());
         logoutButton.setVisible(true);
+        changePasswordButton.setVisible(true);
         show(user.getRole().createWorkArea(user));
     }
 
@@ -73,6 +76,7 @@ public class MainJFrame extends javax.swing.JFrame {
         appLabel = new javax.swing.JLabel();
         taglineLabel = new javax.swing.JLabel();
         userLabel = new javax.swing.JLabel();
+        changePasswordButton = new javax.swing.JButton();
         logoutButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
 
@@ -93,6 +97,9 @@ public class MainJFrame extends javax.swing.JFrame {
         userLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         userLabel.setForeground(new java.awt.Color(255, 255, 255));
 
+        changePasswordButton.setText("Change Password");
+        changePasswordButton.addActionListener(this::changePasswordButtonActionPerformed);
+
         logoutButton.setText("Sign Out");
         logoutButton.addActionListener(this::logoutButtonActionPerformed);
 
@@ -108,6 +115,8 @@ public class MainJFrame extends javax.swing.JFrame {
             .addGap(0, 200, Short.MAX_VALUE)
             .addComponent(userLabel)
             .addGap(18, 18, 18)
+            .addComponent(changePasswordButton)
+            .addGap(10, 10, 10)
             .addComponent(logoutButton)
             .addGap(20, 20, 20))
         );
@@ -119,6 +128,7 @@ public class MainJFrame extends javax.swing.JFrame {
                 .addComponent(appLabel)
                 .addComponent(taglineLabel)
                 .addComponent(userLabel)
+                .addComponent(changePasswordButton)
                 .addComponent(logoutButton))
             .addGap(12, 12, 12))
         );
@@ -130,6 +140,19 @@ public class MainJFrame extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void changePasswordButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_changePasswordButtonActionPerformed
+        UserAccount user = Session.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        JDialog dialog = new JDialog(this, "Change Password", true);
+        dialog.setContentPane(new ChangePasswordJPanel(user, dialog));
+        dialog.pack();
+        dialog.setResizable(false);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_changePasswordButtonActionPerformed
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
         showLogin();
@@ -168,6 +191,7 @@ public class MainJFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel appLabel;
+    private javax.swing.JButton changePasswordButton;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JButton logoutButton;

@@ -52,6 +52,22 @@ public class UserAccountDao implements CrudDao<UserAccount> {
         }
     }
 
+    /**
+     * Stores a new password hash for one account.
+     *
+     * @param id   the account id
+     * @param hash the SHA-256 hash of the new password
+     * @throws SQLException on a database error
+     */
+    public void updatePassword(int id, String hash) throws SQLException {
+        try (Connection c = DatabaseConnector.getConnection();
+                PreparedStatement ps = c.prepareStatement("UPDATE user_account SET password_hash = ? WHERE id = ?")) {
+            ps.setString(1, hash);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
     private void bindProfile(PreparedStatement ps, UserAccount u, int i) throws SQLException {
         ps.setString(i, u.getFullName());
         ps.setString(i + 1, u.getEmail());
