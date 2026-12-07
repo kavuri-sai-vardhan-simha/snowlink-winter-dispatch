@@ -30,6 +30,10 @@
                       <Component id="filterLabel" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="filterComboBox" min="-2" pref="220" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
+                      <Component id="searchLabel" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="searchTextField" min="-2" pref="300" max="-2" attributes="0"/>
                   </Group>
                   <Component id="tableScrollPane" alignment="0" min="500" pref="1150" max="32767" attributes="0"/>
                   <Group type="102" alignment="0" attributes="0">
@@ -76,6 +80,8 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="filterLabel" alignment="3" attributes="0"/>
                   <Component id="filterComboBox" alignment="3" attributes="0"/>
+                  <Component id="searchLabel" alignment="3" attributes="0"/>
+                  <Component id="searchTextField" alignment="3" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
               <Component id="tableScrollPane" min="120" pref="250" max="32767" attributes="0"/>
@@ -149,6 +155,19 @@
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
       </AuxValues>
+    </Component>
+    <Component class="javax.swing.JLabel" name="searchLabel">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Search:"/>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Segoe UI" size="13" style="1"/>
+        </Property>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="searchTextField">
+      <Properties>
+        <Property name="toolTipText" type="java.lang.String" value="Type part of an address, issue type or resident name"/>
+      </Properties>
     </Component>
     <Container class="javax.swing.JScrollPane" name="tableScrollPane">
       <AuxValues>

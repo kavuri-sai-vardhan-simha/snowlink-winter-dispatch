@@ -41,6 +41,22 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
         this.user = user;
         Ui.style(reportsTable, 6);
         reportsTable.getColumnModel().getColumn(0).setMaxWidth(50);
+        searchTextField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                applyFilter();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                applyFilter();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                applyFilter();
+            }
+        });
         reportsTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 rowSelected();
@@ -62,6 +78,8 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
         subtitleLabel = new javax.swing.JLabel();
         filterLabel = new javax.swing.JLabel();
         filterComboBox = new javax.swing.JComboBox<>();
+        searchLabel = new javax.swing.JLabel();
+        searchTextField = new javax.swing.JTextField();
         tableScrollPane = new javax.swing.JScrollPane();
         reportsTable = new javax.swing.JTable();
         priorityLabel = new javax.swing.JLabel();
@@ -92,6 +110,11 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
 
         filterComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All reports", "Waiting for a decision" }));
         filterComboBox.addActionListener(this::filterComboBoxActionPerformed);
+
+        searchLabel.setText("Search:");
+        searchLabel.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+
+        searchTextField.setToolTipText("Type part of an address, issue type or resident name");
 
         reportsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -161,7 +184,11 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(filterLabel)
                     .addGap(8, 8, 8)
-                    .addComponent(filterComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(filterComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(30, 30, 30)
+                    .addComponent(searchLabel)
+                    .addGap(8, 8, 8)
+                    .addComponent(searchTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addComponent(tableScrollPane, 500, 1150, Short.MAX_VALUE)
                 .addGroup(layout.createSequentialGroup()
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -197,7 +224,9 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
             .addGap(12, 12, 12)
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(filterLabel)
-                .addComponent(filterComboBox))
+                .addComponent(filterComboBox)
+                .addComponent(searchLabel)
+                .addComponent(searchTextField))
             .addGap(10, 10, 10)
             .addComponent(tableScrollPane, 120, 250, Short.MAX_VALUE)
             .addGap(16, 16, 16)
@@ -233,10 +262,11 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
 
     private void applyFilter() {
         boolean onlyNew = filterComboBox.getSelectedIndex() == 1;
+        String query = searchTextField.getText().trim().toLowerCase();
         shown = new ArrayList<>();
         List<Object[]> rows = new ArrayList<>();
         for (ComplaintRequest c : all) {
-            if (onlyNew && !c.isAwaitingDecision()) {
+            if (onlyNew && !c.isAwaitingDecision() || !matches(c, query)) {
                 continue;
             }
             shown.add(c);
@@ -249,6 +279,23 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
         instructionsTextArea.setText("");
         priorityComboBox.setSelectedItem("MEDIUM");
         updateButtons();
+    }
+
+    /**
+     * @param c     a report
+     * @param query lower-case search text ("" matches everything)
+     * @return true if the address, issue type, resident or ward contains the text
+     */
+    private static boolean matches(ComplaintRequest c, String query) {
+        if (query.isEmpty()) {
+            return true;
+        }
+        for (String field : new String[]{c.getAddress(), c.getIssueType(), c.getSenderName(), c.getWardName()}) {
+            if (field != null && field.toLowerCase().contains(query)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void rowSelected() {
@@ -341,6 +388,8 @@ public class ReportsJPanel extends javax.swing.JPanel implements Refreshable {
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton rejectButton;
     private javax.swing.JTable reportsTable;
+    private javax.swing.JLabel searchLabel;
+    private javax.swing.JTextField searchTextField;
     private javax.swing.JLabel subtitleLabel;
     private javax.swing.JScrollPane tableScrollPane;
     private javax.swing.JLabel titleLabel;
