@@ -1,6 +1,7 @@
 package ui.city;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -10,6 +11,7 @@ import model.workrequest.RequestStatus;
 import model.workrequest.RequestType;
 import model.workrequest.WorkOrderRequest;
 import service.WorkflowService;
+import ui.common.CsvExport;
 import ui.common.Refreshable;
 import ui.common.Ui;
 
@@ -77,6 +79,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         verifyButton = new javax.swing.JButton();
         sendBackButton = new javax.swing.JButton();
         refreshButton = new javax.swing.JButton();
+        exportButton = new javax.swing.JButton();
         hintLabel = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(245, 248, 252));
@@ -145,6 +148,9 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         refreshButton.setText("Refresh");
         refreshButton.addActionListener(this::refreshButtonActionPerformed);
 
+        exportButton.setText("Export CSV");
+        exportButton.addActionListener(this::exportButtonActionPerformed);
+
         hintLabel.setText("Select a work order to see its details.");
         hintLabel.setForeground(new java.awt.Color(90, 100, 115));
 
@@ -180,6 +186,8 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
                     .addComponent(sendBackButton)
                     .addGap(10, 10, 10)
                     .addComponent(refreshButton)
+                    .addGap(10, 10, 10)
+                    .addComponent(exportButton)
                     .addGap(20, 20, 20)
                     .addComponent(hintLabel)))
             .addGap(24, 24, 24))
@@ -208,6 +216,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
                 .addComponent(verifyButton)
                 .addComponent(sendBackButton)
                 .addComponent(refreshButton)
+                .addComponent(exportButton)
                 .addComponent(hintLabel))
             .addGap(18, 18, 18))
         );
@@ -297,6 +306,10 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
         refresh();
     }//GEN-LAST:event_sendBackButtonActionPerformed
 
+    private void exportButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exportButtonActionPerformed
+        CsvExport.table(this, ordersTable, "snowlink_work_orders_" + LocalDate.now());
+    }//GEN-LAST:event_exportButtonActionPerformed
+
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
         refresh();
     }//GEN-LAST:event_refreshButtonActionPerformed
@@ -311,6 +324,7 @@ public class WorkOrdersJPanel extends javax.swing.JPanel implements Refreshable 
     private javax.swing.JLabel completionLabel;
     private javax.swing.JScrollPane completionScrollPane;
     private javax.swing.JTextArea completionTextArea;
+    private javax.swing.JButton exportButton;
     private javax.swing.JComboBox<String> filterComboBox;
     private javax.swing.JLabel filterLabel;
     private javax.swing.JLabel hintLabel;

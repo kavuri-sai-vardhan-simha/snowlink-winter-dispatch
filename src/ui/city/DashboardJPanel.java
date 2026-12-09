@@ -2,15 +2,21 @@ package ui.city;
 
 import dao.WorkRequestDao;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import model.UserAccount;
 import model.workrequest.RequestType;
+import ui.common.CsvExport;
 import ui.common.Refreshable;
 import ui.common.Ui;
 
 /**
  * CITY SUPERVISOR - data visualization of the hazard reports: summary
- * numbers and a bar chart by ward, status, issue type or priority.
+ * numbers and a bar chart by ward, status, issue type or priority. The
+ * numbers can be exported to a CSV file.
  *
  * @author Sai Vardhan Simha Kavuri
  */
@@ -19,6 +25,7 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
     private static final String[] COLUMNS = {"ward", "status", "issue", "priority"};
     private final WorkRequestDao requestDao = new WorkRequestDao();
     private boolean ready;
+    private Map<String, Integer> chartData = new LinkedHashMap<>();
 
     /**
      * Creates new form DashboardJPanel
@@ -58,6 +65,7 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
         viewLabel = new javax.swing.JLabel();
         viewComboBox = new javax.swing.JComboBox<>();
         refreshButton = new javax.swing.JButton();
+        exportButton = new javax.swing.JButton();
         chartPanel = new ui.common.BarChartPanel();
 
         setBackground(new java.awt.Color(245, 248, 252));
@@ -107,6 +115,9 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
         refreshButton.setText("Refresh");
         refreshButton.addActionListener(this::refreshButtonActionPerformed);
 
+        exportButton.setText("Export CSV");
+        exportButton.addActionListener(this::exportButtonActionPerformed);
+
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -138,7 +149,9 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
                     .addGap(8, 8, 8)
                     .addComponent(viewComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGap(12, 12, 12)
-                    .addComponent(refreshButton))
+                    .addComponent(refreshButton)
+                    .addGap(8, 8, 8)
+                    .addComponent(exportButton))
                 .addComponent(chartPanel, 500, 1100, Short.MAX_VALUE))
             .addGap(24, 24, 24))
         );
@@ -171,7 +184,8 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(viewLabel)
                 .addComponent(viewComboBox)
-                .addComponent(refreshButton))
+                .addComponent(refreshButton)
+                .addComponent(exportButton))
             .addGap(12, 12, 12)
             .addComponent(chartPanel, 200, 420, Short.MAX_VALUE)
             .addGap(18, 18, 18))
@@ -193,8 +207,8 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
             verifyValueLabel.setText(String.valueOf(orderStatus.getOrDefault("COMPLETED", 0)));
             resolvedValueLabel.setText(reportStatus.getOrDefault("RESOLVED", 0) + " / " + total);
             int i = viewComboBox.getSelectedIndex();
-            chartPanel.setData("Hazard reports " + ((String) viewComboBox.getSelectedItem()).toLowerCase(),
-                    requestDao.countBy(RequestType.COMPLAINT, COLUMNS[Math.max(i, 0)]));
+            chartData = requestDao.countBy(RequestType.COMPLAINT, COLUMNS[Math.max(i, 0)]);
+            chartPanel.setData("Hazard reports " + ((String) viewComboBox.getSelectedItem()).toLowerCase(), chartData);
         } catch (SQLException e) {
             Ui.error(this, e);
         }
@@ -204,6 +218,21 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
         refresh();
     }//GEN-LAST:event_viewComboBoxActionPerformed
 
+    private void exportButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exportButtonActionPerformed
+        refresh();
+        String view = ((String) viewComboBox.getSelectedItem()).toLowerCase();
+        List<List<Object>> rows = new ArrayList<>();
+        rows.add(List.of("Summary", openCaptionLabel.getText(), openValueLabel.getText()));
+        rows.add(List.of("Summary", activeCaptionLabel.getText(), activeValueLabel.getText()));
+        rows.add(List.of("Summary", verifyCaptionLabel.getText(), verifyValueLabel.getText()));
+        rows.add(List.of("Summary", resolvedCaptionLabel.getText(), resolvedValueLabel.getText()));
+        for (Map.Entry<String, Integer> e : chartData.entrySet()) {
+            rows.add(List.of("Reports " + view, e.getKey(), e.getValue()));
+        }
+        CsvExport.rows(this, List.of("Section", "Item", "Value"), rows,
+                "snowlink_dashboard_" + view.replace(' ', '_') + "_" + LocalDate.now());
+    }//GEN-LAST:event_exportButtonActionPerformed
+
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
         refresh();
     }//GEN-LAST:event_refreshButtonActionPerformed
@@ -212,6 +241,7 @@ public class DashboardJPanel extends javax.swing.JPanel implements Refreshable {
     private javax.swing.JLabel activeCaptionLabel;
     private javax.swing.JLabel activeValueLabel;
     private ui.common.BarChartPanel chartPanel;
+    private javax.swing.JButton exportButton;
     private javax.swing.JLabel openCaptionLabel;
     private javax.swing.JLabel openValueLabel;
     private javax.swing.JButton refreshButton;
