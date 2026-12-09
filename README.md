@@ -58,10 +58,10 @@ Steps that change several rows run in a single **database transaction**.
 |---|---|---|
 | **Resident** | My Winter Hazard Reports | **Create** a report (ward, issue type, address, description), **read** its status and the city's response, **update** or **delete** (withdraw) it while it is still SUBMITTED |
 | **City Supervisor** (admin) | Hazard Reports | Filter and **search** reports (address, issue type, resident or ward), set the priority, **approve** (sends a work order to the contractor) or **reject** with a reason |
-| | Work Orders | Track every order and its crew and vehicle; **verify** completed work or **send it back** to the contractor with a reason |
+| | Work Orders | Track every order and its crew and vehicle; **verify** completed work or **send it back** to the contractor with a reason; **export** the list to CSV |
 | | Salt Requests | Approve or reject the contractor's salt releases |
 | | Residents | Full **CRUD** on resident accounts |
-| | Dashboard | Summary numbers and a bar chart of reports by ward, status, issue type or priority (data visualization) |
+| | Dashboard | Summary numbers and a bar chart of reports by ward, status, issue type or priority (data visualization); **export** the numbers to CSV |
 | **Contractor Dispatcher** (admin) | Work Orders | Filter new orders, **assign** an operator and an available vehicle |
 | | Fleet | Full **CRUD** on plows, salters and loaders |
 | | Salt Restock | **Create / update / withdraw** salt requests to the city |
@@ -91,11 +91,13 @@ Steps that change several rows run in a single **database transaction**.
 | Lab topic | In SnowLink |
 |---|---|
 | Java OOP, classes, interfaces (Labs 1–3) | Domain model and hierarchy above |
-| Swing forms in the NetBeans **Design view** (Labs 2, 4) | All 15 screens have `.form` files: JFrame, JPanels, CardLayout, JTabbedPane, JTable, JComboBox, JSpinner, JDateChooser, JFormattedTextField |
+| Swing forms in the NetBeans **Design view** (Labs 2, 4) | All 16 screens have `.form` files: JFrame, JPanels, CardLayout, JTabbedPane, JTable, JComboBox, JSpinner, JDateChooser, JFormattedTextField |
 | Input validation (Labs 2, 4) | `util/Validator.java`, masked fields, date picker |
 | Docker (Lab 6) | MySQL 8.4 container via `docker-compose.yml` |
 | JDBC + MySQL CRUD (Lab 7) | `dao` package, `DatabaseQueries.sql` |
 | Data visualization (Lab 8) | Dashboard bar chart (`ui/common/BarChartPanel.java`, Java2D) |
+| Unit testing | 41 JUnit 4 tests in `test/` for every work-request life cycle, the roles, validation, hashing and CSV export |
+| File I/O | CSV export with `JFileChooser` and `java.nio.file` (`util/CsvWriter.java`) |
 | Git / GitHub | Feature branches merged into `main` (see section 11) |
 
 ## 8. Project structure
@@ -105,7 +107,7 @@ SnowLink/
 ├── docker-compose.yml          MySQL 8.4 in Docker (port 3308)
 ├── DatabaseQueries.sql         Schema + CRUD queries
 ├── build.xml, nbproject/       NetBeans (Ant) project
-├── lib/                        mysql-connector-j, jcalendar (JDateChooser), flatlaf (look and feel)
+├── lib/                        mysql-connector-j, jcalendar (JDateChooser), flatlaf (look and feel), junit + hamcrest (tests)
 ├── docs/                       Use case + class diagrams
 ├── screenshots/app/            Every screen of the running application
 ├── screenshots/workbench/      CRUD results in MySQL Workbench
@@ -116,10 +118,10 @@ SnowLink/
     │   └── workrequest/        WorkRequest hierarchy, Approvable, Completable, RequestType, RequestStatus
     ├── dao/                    DatabaseConnector, ReadDao/CrudDao, 5 DAOs, DataSeeder
     ├── service/                Session (Singleton), AccountService, WorkflowService
-    ├── util/                   PasswordUtil (SHA-256), Validator
+    ├── util/                   PasswordUtil (SHA-256), Validator, CsvWriter
     └── ui/                     MainJFrame, LoginJPanel, ChangePasswordJPanel
         ├── resident/  city/  contractor/  operator/   (work areas, one .java + .form each)
-        └── common/             Ui helpers, BarChartPanel, Refreshable
+        └── common/             Ui helpers, BarChartPanel, Refreshable, CsvExport
 ```
 
 ## 9. Setup and run
@@ -134,6 +136,7 @@ SnowLink/
 2. **Open the project** in NetBeans with *File → Open Project* and select the `SnowLink` folder. The jars in `lib/` are already on the classpath.
 3. **Run it** with **F6**. The main class is `ui.MainJFrame`. On the first run, SnowLink creates the tables and loads the demo data.
 4. **Optional:** connect MySQL Workbench to `localhost:3308` and run the queries in `DatabaseQueries.sql`.
+5. **Run the unit tests** with **Alt+F6** (*Test Project*). The 41 JUnit tests in `test/` do not need the database.
 
 To start again with clean demo data, run `docker exec snowlink-mysql mysql -uroot -psnowlink_pw -e "DROP DATABASE snowlink;"` and restart the app.
 
@@ -166,7 +169,8 @@ Also available: residents `aisha` and `maria`, and operator `sofia`.
 5. **supervisor → Work Orders**: verify the order. The resident's report becomes RESOLVED.
 6. **dispatcher → Salt Restock**: request 30 t for a depot. Then as **supervisor → Salt Requests**, approve it (inter-enterprise).
 7. Show the CRUD screens (Residents, Fleet, Plow Operators) and the Dashboard.
-8. Show each change in MySQL Workbench.
+8. **supervisor**: search the reports, send a completed work order back with a reason, export the work orders to CSV, and change the password from the header.
+9. Show each change in MySQL Workbench.
 
 ## 10. Screenshots
 
@@ -194,6 +198,15 @@ Also available: residents `aisha` and `maria`, and operator `sofia`.
 | Operator: my jobs | ![](screenshots/app/18_operator_my_jobs.png) |
 | Operator: job completed | ![](screenshots/app/19_operator_job_completed.png) |
 | City: verify completion | ![](screenshots/app/20_city_verify_completion.png) |
+| City: search hazard reports | ![](screenshots/app/21_city_report_search.png) |
+| City: send a work order back (reason) | ![](screenshots/app/22_city_send_back_reason.png) |
+| City: work order sent back | ![](screenshots/app/23_city_work_order_sent_back.png) |
+| City: order back to ASSIGNED with the note | ![](screenshots/app/24_city_work_order_reassigned.png) |
+| City: export work orders to CSV | ![](screenshots/app/25_city_work_orders_export_csv.png) |
+| City: work orders exported | ![](screenshots/app/26_city_work_orders_exported.png) |
+| City: dashboard exported | ![](screenshots/app/27_city_dashboard_exported.png) |
+| Any role: change password | ![](screenshots/app/28_change_password.png) |
+| Operator: job sent back by the city | ![](screenshots/app/29_operator_job_sent_back.png) |
 
 ### CRUD in MySQL Workbench
 
