@@ -53,6 +53,8 @@
                       <Component id="viewComboBox" min="-2" pref="180" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
                       <Component id="refreshButton" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="exportButton" attributes="0"/>
                   </Group>
                   <Component id="chartPanel" alignment="0" min="500" pref="1100" max="32767" attributes="0"/>
               </Group>
@@ -95,6 +97,7 @@
                   <Component id="viewLabel" alignment="3" attributes="0"/>
                   <Component id="viewComboBox" alignment="3" attributes="0"/>
                   <Component id="refreshButton" alignment="3" attributes="0"/>
+                  <Component id="exportButton" alignment="3" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="chartPanel" min="200" pref="420" max="32767" attributes="0"/>
@@ -234,6 +237,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="refreshButtonActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="exportButton">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Export CSV"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="exportButtonActionPerformed"/>
       </Events>
     </Component>
     <Component class="ui.common.BarChartPanel" name="chartPanel">
